@@ -88,26 +88,21 @@ There is no prebuilt download, and the project has no third-party dependencies.
 
 2. Recommended: create a free signing certificate, so that macOS remembers the permission after you rebuild the app. In Xcode, open **Settings → Accounts**, add your Apple Account, then choose **Manage Certificates → + → Apple Development**.
 
-3. Download and build:
+3. Download, build and install:
 
    ```sh
    git clone https://github.com/sivertillia/MacTool.git
    cd MacTool
-   Scripts/build.sh
+   Scripts/install.sh
    ```
 
-4. Install and start:
+`Scripts/install.sh` builds the app, puts it in `/Applications`, replacing any previous version, and starts it. To only build the app, run `Scripts/build.sh`; the result is `build/MacTool.app`.
 
-   ```sh
-   ditto build/MacTool.app /Applications/MacTool.app
-   open /Applications/MacTool.app
-   ```
-
-The script signs the app with the first valid certificate it finds. To use another one, pass its name or hash:
+The app is signed with the first valid certificate found. To use another one, pass its name or hash:
 
 ```sh
 security find-identity -v -p codesigning
-SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" Scripts/build.sh
+SIGN_IDENTITY="Apple Development: Your Name (TEAMID)" Scripts/install.sh
 ```
 
 Without a certificate the app is signed ad hoc. It still works on your Mac, but you have to grant the permission again after every rebuild.
@@ -128,11 +123,7 @@ This is a broad permission, and the macOS warning lists everything an app with t
 
 ```sh
 git pull
-Scripts/build.sh
-pkill -x MacTool
-rm -rf /Applications/MacTool.app
-ditto build/MacTool.app /Applications/MacTool.app
-open /Applications/MacTool.app
+Scripts/install.sh
 ```
 
 If blocking stops working after an update, remove MacTool from the Accessibility list and add it again.
@@ -180,6 +171,7 @@ swift test
 | `Sources/MacTool/AppModel.swift` | Settings and app state |
 | `Sources/MacTool/PanelView.swift` | Menu bar panel |
 | `Scripts/build.sh` | Builds and signs `build/MacTool.app` |
+| `Scripts/install.sh` | Builds the app, installs it in `/Applications` and starts it |
 | `Scripts/icon` | Draws the app icon |
 
 To redraw the icon, delete `Resources/AppIcon.icns` and run `Scripts/build.sh`.
